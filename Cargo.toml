@@ -1,0 +1,33 @@
+[package]
+edition = "2024"
+name = "u031-rs"
+version = "0.1.0"
+publish = false
+
+[dependencies]
+embassy-stm32 = { path = "../embassy/embassy-stm32", features = [ "defmt", "time-driver-any", "stm32u031k8", "memory-x", "unstable-pac", "jiff"]  }
+embassy-executor = { path = "../embassy/embassy-executor", features = ["platform-cortex-m", "executor-thread", "defmt"] }
+embassy-time = { path = "../embassy/embassy-time", features = ["defmt", "defmt-timestamp-uptime", "tick-hz-32_768"] }
+embassy-sync = { path = "../embassy/embassy-sync", features = ["defmt"] }
+defmt = "1.0.1"
+defmt-rtt = "1.0.0"
+cortex-m = { version = "0.7.6", features = ["critical-section-single-core"] }
+cortex-m-rt = "0.7.0"
+panic-probe = { version = "1.0.0", features = ["print-defmt"] }
+portable-atomic = { version = "1.13", features = ["critical-section"] }
+jiff = { version = "1.0.0", default-features = false }
+
+# Own code is not optimized, so every line can take a breakpoint.
+[profile.dev]
+opt-level = 0
+
+# Dependencies are optimized for size: fully unoptimized, the program does not fit in the
+# 64 KB flash of the STM32U031K8.
+[profile.dev.package."*"]
+opt-level = "s"
+
+[profile.release]
+debug = 2
+opt-level = "s"
+
+[workspace]
